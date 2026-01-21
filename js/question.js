@@ -277,7 +277,7 @@ export default class Question {
     this.container.querySelector(".question-card").appendChild(message);
 
     setTimeout(() => {
-      this.animateQuestion(1500);
+      this.animateQuestion(1000);
     }, 1000);
   }
 
@@ -316,7 +316,9 @@ export default class Question {
       btn.classList.add("disabled");
     });
 
-    this.animateQuestion(1500);
+    setTimeout(() => {
+      this.animateQuestion(1000);
+    }, 1000);
   }
 
   // TODO: Create highlightCorrectAnswer() method
@@ -357,10 +359,11 @@ export default class Question {
 
   // TODO: Create animateQuestion(duration) method
   // 1. Wait for 1500ms (transition delay)
+  // 1000 is enough
   // 2. Add 'exit' class to question card
   // 3. Wait for duration
   // 4. Call getNextQuestion()
-  animateQuestion(duration = 1500) {
+  animateQuestion(duration = 1000) {
     const card = this.container.querySelector(".question-card");
     if (!card) return;
 
