@@ -41,7 +41,7 @@ const categoryInput = document.querySelector("#categoryMenu");
 const difficultyInput = document.querySelector("#difficultyOptions");
 const questionsNumberInput = document.querySelector("#questionsNumber");
 const startQuizBtn = document.querySelector("#startQuiz");
-
+const questionsContainer = document.querySelector(".questions-container");
 // ============================================
 // TODO: Create variable to store current quiz
 // ============================================
@@ -82,9 +82,9 @@ function showError(message) {
       <div class="error-icon">
         <i class="fa-solid fa-triangle-exclamation"></i>
       </div>
-      <h3 class="error-title">Oops! Something went wrong</h3>
+      <h3 class="error-title">Something went wrong</h3>
       <p class="error-message">${message}</p>
-      <button class="btn-play retry-btn">
+      <button class="retry-btn">
         <i class="fa-solid fa-rotate-right"></i> Try Again
       </button>
     </div>
@@ -103,7 +103,7 @@ function showError(message) {
 // 2. Value is >= 1 (minimum questions)
 // 3. Value is <= 50 (maximum questions)
 function validateForm() {
-  const value = parseInt(questionsNumberInput.value, 10);
+  const value = parseInt(questionsNumberInput.value);
 
   if (isNaN(value)) {
     return {
@@ -139,9 +139,6 @@ function validateForm() {
 // Insert before the start button
 // Remove after 3 seconds with fade effect
 function showFormError(message) {
-  const existingError = document.querySelector(".form-error");
-  if (existingError) existingError.remove();
-
   let errorDiv = document.createElement("div");
   errorDiv.className = "form-error";
   errorDiv.innerHTML = `
@@ -168,14 +165,11 @@ function showFormError(message) {
 // 4. Set currentQuiz = null
 function resetToStart() {
   questionsContainer.innerHTML = "";
-
   playerNameInput.value = "";
   categoryInput.value = "";
   difficultyInput.value = "easy";
   questionsNumberInput.value = 10;
-
   quizForm.classList.remove("hidden");
-
   currentQuiz = null;
 }
 
@@ -213,7 +207,7 @@ async function startQuiz() {
   const playerName = playerNameInput.value.trim() || 'Player';
   const category = categoryInput.value;
   const difficulty = difficultyInput.value;
-  const numberOfQuestions = parseInt(questionsNumberInput.value, 10);
+  const numberOfQuestions = parseInt(questionsNumberInput.value);
 
   currentQuiz = new Quiz({playerName, category, difficulty, numberOfQuestions});
 

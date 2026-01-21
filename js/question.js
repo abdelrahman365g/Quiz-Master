@@ -52,7 +52,6 @@
  *   [array[i], array[j]] = [array[j], array[i]];
  * }
  */
-import Quiz from "./quiz.js";
 
 export default class Question {
   // TODO: Create constructor(quiz, container, onQuizEnd)
@@ -77,7 +76,7 @@ export default class Question {
     this.category = this.decodeHtml(this.questionData.category);
 
     this.wrongAnswers = this.questionData.incorrect_answers.map((ans) =>
-      this.decodeHtml(ans)
+      this.decodeHtml(ans),
     );
 
     this.allAnswers = this.shuffleAnswers();
@@ -132,7 +131,7 @@ export default class Question {
         <span class="answer-key">${i + 1}</span>
         <span class="answer-text">${answer}</span>
       </button>
-    `
+    `,
       )
       .join("");
 
@@ -142,8 +141,8 @@ export default class Question {
         <div class="xp-bar-header">
           <span class="xp-label"><i class="fa-solid fa-bolt"></i> Progress</span>
           <span class="xp-value">Question ${this.index + 1}/${
-      this.quiz.numberOfQuestions
-    }</span>
+            this.quiz.numberOfQuestions
+          }</span>
         </div>
         <div class="xp-bar">
           <div class="xp-bar-fill" style="width: ${this.getProgress()}%"></div>
@@ -208,7 +207,7 @@ export default class Question {
     this.keyHandler = (e) => {
       const validKeys = ["1", "2", "3", "4"];
       if (validKeys.includes(e.key)) {
-        const index = parseInt(e.key, 10) - 1;
+        const index = parseInt(e.key) - 1;
         if (this.answerButtons[index])
           this.checkAnswer(this.answerButtons[index]);
       }
@@ -219,15 +218,8 @@ export default class Question {
   // TODO: Create removeEventListeners() method
   // Remove any keyboard listeners you added
   removeEventListeners() {
-    if (this.answerButtons) {
-      this.answerButtons.forEach((button) => {
-        button.replaceWith(button.cloneNode(true));
-      });
-    }
-
     if (this.keyHandler) {
       document.removeEventListener("keydown", this.keyHandler);
-      this.keyHandler = null;
     }
   }
 
@@ -239,17 +231,17 @@ export default class Question {
   // 5. If timeRemaining <= 10 seconds, add 'warning' class
   // 6. If timeRemaining <= 0, call stopTimer() and handleTimeUp()
   startTimer() {
-    const timerEl = this.container.querySelector(".timer-value");
+    const timer = this.container.querySelector(".timer-value");
     this.timeRemaining = 20;
-    timerEl.textContent = this.timeRemaining;
-    timerEl.parentElement.classList.remove("warning");
+    timer.textContent = this.timeRemaining;
+    timer.parentElement.classList.remove("warning");
 
     this.timerInterval = setInterval(() => {
       this.timeRemaining -= 1;
-      timerEl.textContent = this.timeRemaining;
+      timer.textContent = this.timeRemaining;
 
       if (this.timeRemaining <= 5) {
-        timerEl.parentElement.classList.add("warning");
+        timer.parentElement.classList.add("warning");
         this.play(800, 0.05, "square");
       }
 
@@ -265,7 +257,6 @@ export default class Question {
   stopTimer() {
     if (this.timerInterval) {
       clearInterval(this.timerInterval);
-      this.timerInterval = null;
     }
   }
 
@@ -276,12 +267,8 @@ export default class Question {
   // 4. Show "TIME'S UP!" message
   // 5. Call animateQuestion() after a delay
   handleTimeUp() {
-    if (this.answered) return;
-
     this.answered = true;
-
     this.removeEventListeners();
-
     this.highlightCorrectAnswer();
     this.play(200, 0.3, "sawtooth");
     const message = document.createElement("div");
@@ -289,9 +276,9 @@ export default class Question {
     message.innerHTML = `<i class="fa-solid fa-clock"></i> TIME'S UP!`;
     this.container.querySelector(".question-card").appendChild(message);
 
-    setTimeout(()=>{
-    this.animateQuestion(1500);
-    },1000)
+    setTimeout(() => {
+      this.animateQuestion(1500);
+    }, 1000);
   }
 
   // TODO: Create checkAnswer(choiceElement) method
@@ -306,13 +293,10 @@ export default class Question {
   // 9. Call animateQuestion()
   checkAnswer(choiceElement) {
     if (this.answered) return;
-
     this.answered = true;
-
     this.stopTimer();
 
     const selected = choiceElement.dataset.answer;
-
     const isCorrect =
       selected.toLowerCase() === this.correctAnswer.toLowerCase();
 
@@ -361,15 +345,13 @@ export default class Question {
       this.container.innerHTML = this.quiz.endQuiz();
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((freq, i) =>
-        setTimeout(() => this.play(freq, 0.2, "sine"), i * 150)
+        setTimeout(() => this.play(freq, 0.2, "sine"), i * 150),
       );
 
       const restartBtn = this.container.querySelector(".btn-restart");
-      if (restartBtn) {
-        restartBtn.addEventListener("click", () => {
-          if (this.onQuizEnd) this.onQuizEnd();
-        });
-      }
+      restartBtn.addEventListener("click", () => {
+        this.onQuizEnd();
+      });
     }
   }
 
@@ -382,16 +364,12 @@ export default class Question {
     const card = this.container.querySelector(".question-card");
     if (!card) return;
 
+    card.classList.add("exit");
     setTimeout(() => {
-      card.classList.add("exit");
-
-      setTimeout(() => {
-        this.getNextQuestion();
-      }, duration);
-    }, 100);
+      this.getNextQuestion();
+    }, duration);
   }
 
-  //Audio Context implementation for the sounds
   play(frequency = 440, duration = 0.2, type = "sine") {
     const ctx = new AudioContext();
     const osc = ctx.createOscillator();

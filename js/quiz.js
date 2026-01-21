@@ -76,7 +76,7 @@ export default class Quiz {
       return this.questions;
 
     } catch (error) {
-      throw error;
+       console.log(error);;
     }
   }
   
@@ -139,9 +139,7 @@ export default class Quiz {
   // 5. Keep only top 10
   // 6. Save to localStorage using JSON.stringify()
   saveHighScore() {
-  try {
     const highScores = this.getHighScores();
-
     const newScore = {
       name: this.playerName,
       score: this.score,
@@ -152,15 +150,10 @@ export default class Quiz {
     };
 
     highScores.push(newScore);
-
     highScores.sort((first, second) => second.percentage - first.percentage);
 
     const topScores = highScores.slice(0, 10);
-
     localStorage.setItem('quizHighScores', JSON.stringify(topScores));
-  } catch (error) {
-    console.error('Error saving high score:', error);
-  }
 }
 
   
@@ -174,7 +167,7 @@ export default class Quiz {
     const quizHighScores = localStorage.getItem('quizHighScores');
     if (!quizHighScores) return [];
     const scores = JSON.parse(quizHighScores);
-    return scores ? scores : [];
+    return scores;
   } catch (error) {
     console.error('Error reading high scores from localStorage:', error);
     return [];
@@ -188,17 +181,13 @@ export default class Quiz {
   // - Current percentage beats the lowest saved score
   isHighScore() {
   const quizLeaderboard = JSON.parse(localStorage.getItem('quizLeaderboard')) || [];
-
   const currentPercentage = this.getScorePercentage();
 
   if (quizLeaderboard.length < 10) return true;
-
   const lowestScore = Math.min(...quizLeaderboard.map(entry => entry.scorePercentage));
-
   return currentPercentage > lowestScore;
 }
 
-  
   // TODO: Create endQuiz() method
   // 1. Calculate percentage
   // 2. Check if it's a high score
@@ -208,13 +197,10 @@ export default class Quiz {
   //    (See index.html for the HTML structure to use)
   endQuiz() {
   const percentage = this.getScorePercentage();
-
   const isHigh = this.isHighScore();
-
   if (isHigh) {
     this.saveHighScore();
   }
-
   const highScores = this.getHighScores();
 
   const highScoresHtml = highScores
